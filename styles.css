@@ -1,0 +1,400 @@
+:root {
+    --electric-blue: #00f2ff;
+    --flame-red: #ff4b2b;
+    --trophy-gold: #FFD700;
+    --bg-black: #050505;
+    --charcoal: #0a0a0a;
+    --mouse-x: 50%;
+    --mouse-y: 50%;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-black);
+    color: #fff;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, .team-name, .chaos-text {
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+}
+
+/* --- HERO SECTION --- */
+.hero-section {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: var(--bg-black);
+}
+
+#glcanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.split-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    z-index: 2;
+}
+
+.split {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.content-wrapper {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+    width: 100%;
+    text-align: center;
+    padding: 0 5%;
+}
+
+/* Interaction catches */
+.blue-side, .red-side {
+    pointer-events: auto;
+}
+
+/* --- CHAOS TYPOGRAPHY --- */
+.team-name {
+    font-size: 4rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    opacity: 0.9;
+    transition: all 0.3s ease;
+}
+
+.team-azure {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--electric-blue);
+    position: relative;
+}
+
+.team-magma {
+    color: var(--flame-red);
+    text-shadow: 0 0 10px var(--flame-red);
+}
+
+.roster-text {
+    margin-top: 10px;
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 2px;
+}
+
+/* Hover specific to side elements */
+.blue-side:hover .roster-text,
+.red-side:hover .roster-text,
+.chaos-hover:hover {
+    color: #fff;
+    animation: chaos-weight 0.15s infinite alternate ease-in-out;
+}
+
+@keyframes chaos-weight {
+    0%   { font-weight: 100; transform: scale(1) skewX(0deg); letter-spacing: 2px; }
+    25%  { font-weight: 900; transform: scale(1.02) skewX(2deg); letter-spacing: 4px; }
+    50%  { font-weight: 300; transform: scale(0.98) skewX(-2deg); letter-spacing: 1px; }
+    75%  { font-weight: 800; transform: scale(1.01) skewX(1deg); letter-spacing: 5px; }
+    100% { font-weight: 200; transform: scale(1) skewX(0deg); letter-spacing: 3px; }
+}
+
+/* Add CSS shadow overrides from previous implementation */
+.blue-side:hover .team-azure {
+    color: var(--electric-blue);
+    text-shadow: 0 0 20px var(--electric-blue);
+    -webkit-text-stroke: 0px transparent;
+}
+
+.red-side:hover .team-magma {
+    letter-spacing: 10px;
+    text-shadow: 0 0 30px var(--flame-red), 0 0 60px var(--flame-red);
+}
+
+/* --- TITAN TROPHY CENTERPIECE --- */
+.center-trophy-wrapper {
+    position: absolute;
+    top: 0;   /* Antigravity scroll uses top 0 and transforms */
+    left: 50%;
+    margin-left: -150px; /* offset half width */
+    margin-top: 25vh;    /* vertical half minus height approx to center */
+    width: 300px;
+    height: 50vh;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 1000px;
+    pointer-events: none; /* Let the container pass pointers... */
+}
+
+.trophy-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 3;
+    pointer-events: auto; /* ...but capture on trophy itself */
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.trophy-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.3));
+    transition: filter 0.4s;
+}
+
+.trophy-container:hover {
+    transform: scale(1.05) translateY(-5px);
+}
+
+/* Dynamic glow following mouse */
+.center-trophy-wrapper::before {
+    content: '';
+    position: absolute;
+    top: var(--mouse-y);
+    left: var(--mouse-x);
+    width: 400px;
+    height: 400px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0) 70%);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.trophy-container:hover ~ *::before,
+.trophy-container:hover::before {
+   opacity: 1; /* handled partly by JS tracking */
+}
+
+/* History Overlay Glassmorphic */
+.history-overlay {
+    position: absolute;
+    top: 50%;
+    width: 400px;
+    background: rgba(10, 10, 15, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 215, 0, 0.15);
+    border-radius: 16px;
+    padding: 25px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 4;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,215,0,0.05);
+    pointer-events: auto;
+}
+
+.trophy-container:hover + .history-overlay,
+.history-overlay:hover {
+    opacity: 1;
+    visibility: visible;
+    top: 60%;
+}
+
+.history-overlay h2 {
+    color: var(--trophy-gold);
+    font-size: 1.4rem;
+    text-align: center;
+    margin-bottom: 20px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+}
+
+.history-card {
+    background: rgba(0,0,0,0.4);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-left: 4px solid transparent;
+}
+
+.azure-card { border-color: var(--electric-blue); }
+.magma-card { border-color: var(--flame-red); margin-bottom: 0; }
+
+.history-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.azure-card h3 { color: var(--electric-blue); }
+.magma-card h3 { color: var(--flame-red); }
+
+.history-card p {
+    font-size: 0.9rem;
+    color: #ccc;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.diff-easy { color: #00ffaa; font-weight: 700; }
+.diff-extreme { color: var(--flame-red); font-weight: 900; letter-spacing: 1px; }
+
+.pulse-red {
+    display: inline-block;
+    animation: extreme-pulse 0.5s infinite alternate;
+}
+
+@keyframes extreme-pulse {
+    from { text-shadow: 0 0 5px var(--flame-red); transform: scale(1); }
+    to { text-shadow: 0 0 20px var(--flame-red), 0 0 30px #ff0000; transform: scale(1.1); color: #fff;}
+}
+
+
+/* --- CONTENT SECTION & SPRING REVEALS --- */
+.content-section {
+    position: relative;
+    padding: 150px 5% 100px;
+    background: linear-gradient(to bottom, transparent, #0a0a0a 200px, #111);
+    min-height: 100vh;
+    z-index: 5;
+    margin-top: -100px; /* Bleed intersection */
+    pointer-events: none; /* Let scroll handle but disable interaction behind */
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 40px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+    pointer-events: auto;
+}
+
+.mt-5 { margin-top: 50px; }
+
+.content-section h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+
+.content-section p {
+    line-height: 1.6;
+    color: #aaa;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+.stat-box {
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: transform 0.3s ease;
+}
+
+.stat-box.blue { border-top: 2px solid var(--electric-blue); }
+.stat-box.red { border-top: 2px solid var(--flame-red); }
+
+.stat-box h3 { font-size: 1.2rem; color: #ccc; margin-bottom: 15px; }
+.stat-box .score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: #fff;
+    margin: 0;
+}
+
+.match-list { list-style: none; }
+.match-list li {
+    padding: 15px 20px;
+    background: rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    border-left: 2px solid #333;
+}
+.match-list li span:first-child { color: var(--electric-blue); font-weight: 600;}
+.match-list li span:last-child { color: var(--flame-red); font-weight: 600;}
+
+/* Spring-Kinetic Reveals */
+.reveal-spring-left {
+    opacity: 0;
+    transform: translateX(-150px) scale(0.9);
+    transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); /* Spring Damping Curve */
+}
+
+.reveal-spring-right {
+    opacity: 0;
+    transform: translateX(150px) scale(0.9);
+    transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reveal-active {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+}
+
+/* --- RESPONSIVE MOBILE STRATEGY --- */
+@media (max-width: 768px) {
+    .team-name { font-size: 2rem; }
+    .roster-text { font-size: 0.9rem; }
+    
+    .split-layer {
+        flex-direction: column;
+    }
+    
+    .split {
+        width: 100%;
+        height: 50vh;
+    }
+    
+    /* Trophy gets pinned to the right margin behind text */
+    .center-trophy-wrapper {
+        margin-left: 0;
+        left: auto;
+        right: -50px;
+        top: 20%;
+        width: 200px;
+        opacity: 0.6;
+        z-index: 1; /* Behind text wrapper (z=2) */
+    }
+
+    .history-overlay {
+        left: auto;
+        right: 50px;
+        width: 300px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

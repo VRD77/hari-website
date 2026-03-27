@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Versus Theme - Titan Battleground</title>
+    
+    <!-- Google Fonts: Requesting variable axes for Montserrat and Orbitron -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <section class="hero-section" id="battleground">
+        
+        <!-- Single WebGL Canvas for Fluid Fire Shaders -->
+        <canvas id="glcanvas"></canvas>
+
+        <div class="split-layer">
+            <!-- Blue Side -->
+            <div class="split left blue-side">
+                <div class="content-wrapper">
+                    <h1 class="team-name team-azure" data-text="TEAM AZURE">TEAM AZURE</h1>
+                    <p class="roster-text chaos-text">HARI HARAN, HARITH, RAMANA, JAGA</p>
+                </div>
+            </div>
+
+            <!-- Red Side -->
+            <div class="split right red-side">
+                <div class="content-wrapper">
+                    <h1 class="team-name team-magma">TEAM MAGMA</h1>
+                    <p class="roster-text chaos-text">HARI HARA SUDHAN, VIMMY ROY, SHARVESH, RK</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Centerpiece Trophy -->
+        <div class="center-trophy-wrapper" id="trophy-wrapper">
+            <div class="god-rays"></div>
+            
+            <div class="trophy-container">
+                <!-- Winged Victory Trophy SVG -->
+                <svg class="trophy-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#FFDF00" />
+                            <stop offset="30%" stop-color="#FFF2AA" />
+                            <stop offset="50%" stop-color="#D4AF37" />
+                            <stop offset="80%" stop-color="#AA7900" />
+                            <stop offset="100%" stop-color="#553D00" />
+                        </linearGradient>
+                        <filter id="glow-heavy" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="8" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+                    
+                    <g filter="url(#glow-heavy)" fill="url(#gold-gradient)">
+                        <!-- Base -->
+                        <path d="M60 280 L140 280 L130 250 L70 250 Z" />
+                        <path d="M75 250 L125 250 L115 180 L85 180 Z" />
+                        
+                        <!-- Body / Torso -->
+                        <path d="M85 180 C80 140, 70 110, 100 80 C130 110, 120 140, 115 180 Z" />
+                        
+                        <!-- Wings Left -->
+                        <path d="M90 120 C50 100, 20 60, 10 20 C40 40, 70 60, 95 90 Z" />
+                        <path d="M88 140 C40 130, 10 90, 5 60 C30 80, 60 100, 92 110 Z" />
+                        
+                        <!-- Wings Right -->
+                        <path d="M110 120 C150 100, 180 60, 190 20 C160 40, 130 60, 105 90 Z" />
+                        <path d="M112 140 C160 130, 190 90, 195 60 C170 80, 140 100, 108 110 Z" />
+                        
+                        <!-- Head/Crown area -->
+                        <circle cx="100" cy="65" r="10" />
+                        <path d="M90 55 L100 40 L110 55 Z" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- History Overlay -->
+            <div class="hall-of-fame-modal history-overlay">
+                <h2>BATTLE RECORD</h2>
+                <div class="history-card azure-card">
+                    <h3>Team Azure (T1)</h3>
+                    <p>3 Victories | Difficulty: <span class="diff-easy">EASY</span></p>
+                </div>
+                <div class="history-card magma-card">
+                    <h3>Team Magma (T2)</h3>
+                    <p>21 Victories | Difficulty: <span class="diff-extreme pulse-red">EXTREME</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Content Section -->
+    <section class="content-section">
+        <div class="container reveal-spring-left">
+            <h2>Live Leaderboards</h2>
+            <p>Tracking the most intense battles and highest scores across all arenas. The tension never drops, the stakes only get higher.</p>
+            <div class="stats-grid">
+                <div class="stat-box blue">
+                    <h3>Azure Top Player</h3>
+                    <p class="score chaos-hover">99,420</p>
+                </div>
+                <div class="stat-box red">
+                    <h3>Magma Top Player</h3>
+                    <p class="score chaos-hover">98,990</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="container reveal-spring-right mt-5">
+            <h2>Match History</h2>
+            <ul class="match-list">
+                <li><span>Azure (Win)</span> vs Magma - 3:2</li>
+                <li>Azure vs <span>Magma (Win)</span> - 1:3</li>
+                <li><span>Azure (Win)</span> vs Magma - 2:0</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- WebGL Shaders -->
+    <script type="x-shader/x-vertex" id="vertex-shader">
+        attribute vec2 a_position;
+        void main() {
+            gl_Position = vec4(a_position, 0.0, 1.0);
+        }
+    </script>
+
+    <script type="x-shader/x-fragment" id="fragment-shader">
+        precision highp float;
+
+        uniform float u_time;
+        uniform vec2 u_resolution;
+        uniform float u_scroll;
+        uniform float u_hover_left;
+        uniform float u_hover_right;
+
+        // Simplex/Value noise function
+        float random (in vec2 _st) {
+            return fract(sin(dot(_st.xy, vec2(12.9898,78.233))) * 43758.5453123);
+        }
+
+        float noise (in vec2 _st) {
+            vec2 i = floor(_st);
+            vec2 f = fract(_st);
+            float a = random(i);
+            float b = random(i + vec2(1.0, 0.0));
+            float c = random(i + vec2(0.0, 1.0));
+            float d = random(i + vec2(1.0, 1.0));
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(a, b, u.x) + (c - a)* u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+        }
+
+        // Fractal Brownian Motion
+        float fbm ( in vec2 _st) {
+            float v = 0.0;
+            float a = 0.5;
+            vec2 shift = vec2(100.0);
+            mat2 rot = mat2(cos(0.5), sin(0.5), -sin(0.5), cos(0.50));
+            for (int i = 0; i < 5; ++i) {
+                v += a * noise(_st);
+                _st = rot * _st * 2.0 + shift;
+                a *= 0.5;
+            }
+            return v;
+        }
+
+        void main() {
+            vec2 st = gl_FragCoord.xy / u_resolution.xy;
+            float aspect = u_resolution.x / u_resolution.y;
+            vec2 uv = st;
+            uv.x *= aspect;
+
+            // Chromatic Aberration Screen Shake (Right Side Hover)
+            vec2 shake = vec2(0.0);
+            if (u_hover_right > 0.0 && st.x > 0.5) {
+                float shakeIntensity = u_hover_right * 0.02;
+                shake.x = sin(u_time * 50.0) * shakeIntensity;
+                shake.y = cos(u_time * 43.0) * shakeIntensity;
+            }
+
+            // Displacement/Fragmentation (Left Side Hover)
+            vec2 displ = vec2(0.0);
+            if (u_hover_left > 0.0 && st.x < 0.5) {
+                float dispNoise = noise(uv * 10.0 + u_time * 2.0);
+                displ = vec2(dispNoise * 0.05 * u_hover_left);
+            }
+
+            vec2 finalSt = st + shake + displ;
+            vec2 finalUv = uv + shake + displ;
+
+            // Blue Fire Logic (Laminar, Ghost-Fire)
+            vec2 q = vec2(0.);
+            q.x = fbm(finalUv + vec2(0.0, u_time * -0.5));
+            q.y = fbm(finalUv + vec2(1.0));
+            vec2 r = vec2(0.);
+            r.x = fbm(finalUv + 1.0 * q + vec2(1.7, 9.2) + u_time * -0.8);
+            r.y = fbm(finalUv + 1.0 * q + vec2(8.3, 2.8) + u_time * -0.6);
+            float f_blue = fbm(finalUv + r);
+            
+            // Red Fire Logic (Turbulent, Magma)
+            vec2 q2 = vec2(0.);
+            q2.x = fbm(finalUv * 1.5 + vec2(u_time * 0.2, u_time * -1.2));
+            q2.y = fbm(finalUv * 1.5 + vec2(1.0));
+            vec2 r2 = vec2(0.);
+            r2.x = fbm(finalUv * 2.0 + 1.0 * q2 + vec2(1.7, 9.2) + u_time * -1.5);
+            r2.y = fbm(finalUv * 2.0 + 1.0 * q2 + vec2(8.3, 2.8) + u_time * -1.0);
+            float f_red = fbm(finalUv * 1.5 + r2);
+
+            // Color Palettes
+            vec3 colorBlue = mix(vec3(0.0,0.0,0.05), vec3(0.0,0.3,0.8), clamp((f_blue*f_blue)*4.0,0.0,1.0));
+            colorBlue = mix(colorBlue, vec3(0.0,0.9,1.0), clamp(length(q),0.0,1.0));
+            colorBlue = mix(colorBlue, vec3(1.0,1.0,1.0), clamp(length(r.x),0.0,1.0));
+            
+            vec3 colorRed = mix(vec3(0.05,0.0,0.0), vec3(0.6,0.0,0.0), clamp((f_red*f_red)*4.0,0.0,1.0));
+            colorRed = mix(colorRed, vec3(1.0,0.3,0.0), clamp(length(q2),0.0,1.0));
+            colorRed = mix(colorRed, vec3(1.0,0.9,0.2), clamp(length(r2.x),0.0,1.0));
+
+            // Chromatic Aberration actual color split for Magma
+            if (u_hover_right > 0.0 && st.x > 0.5) {
+                // slightly shift r2 calculation for different channels
+                float f_red_r = fbm((finalUv + vec2(0.01)) * 1.5 + r2);
+                float f_red_g = f_red;
+                float f_red_b = fbm((finalUv - vec2(0.01)) * 1.5 + r2);
+                colorRed.r += f_red_r * u_hover_right * 0.5;
+                colorRed.b += f_red_b * u_hover_right * 0.5;
+            }
+
+            // Split and Vortex Bleed logic
+            float vortexScroll = clamp(u_scroll * 1.5, 0.0, 1.0);
+            
+            // Masking
+            float splitMask = smoothstep(0.49 - vortexScroll*0.4, 0.51 + vortexScroll*0.4, finalSt.x);
+            
+            vec3 finalColor = mix(colorBlue, colorRed, splitMask);
+
+            // The Bleed / Vortex light column at center based on scroll
+            float centerDist = abs(finalSt.x - 0.5);
+            float beam = smoothstep(0.1 * vortexScroll, 0.0, centerDist) * vortexScroll;
+            finalColor += vec3(1.0, 0.9, 0.8) * beam * 2.0;
+
+            // Fade bottom smoothly
+            finalColor *= smoothstep(0.0, 0.2, finalSt.y);
+
+            gl_FragColor = vec4(finalColor, 1.0);
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
